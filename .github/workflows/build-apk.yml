@@ -19,13 +19,20 @@ jobs:
           java-version: '17'
 
       - name: Set up Flutter
+        uses: subosito/flutter-
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
 
-      - name: Build APK
+      - name: Locate Flutter project & Build APK
         run: |
-          flutter --version
+          PUBSPEC_PATH=$(find . -maxdepth 4 -iname "pubspec.yaml" | head -n 1)
+          if [ -z "$PUBSPEC_PATH" ]; then
+            echo "::error::pubspec.yaml tidak ditemukan"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PUBSPEC_PATH")
+          cd "$PROJECT_DIR"
           flutter pub get
           flutter build apk --release
 
@@ -33,4 +40,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-release
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: "**/app-release.apk"
