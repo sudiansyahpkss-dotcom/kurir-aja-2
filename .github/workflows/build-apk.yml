@@ -1,5 +1,47 @@
       - name: Locate Flutter project & Build APK
+        run: name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Locate Flutter project & Build APK
         run: |
+          PUBSPEC_PATH=$(find . -maxdepth 4 -iname "pubspec.yaml" | head -n 1)
+          if [ -z "$PUBSPEC_PATH" ]; then
+            echo "::error::pubspec.yaml tidak ditemukan"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PUBSPEC_PATH")
+          cd "$PROJECT_DIR"
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: "**/app-release.apk"
+
           PUBSPEC_PATH=$(find . -maxdepth 4 -iname "pubspec.yaml" | head -n 1)
           if [ -z "$PUBSPEC_PATH" ]; then
             echo "::error::pubspec.yaml tidak ditemukan"
