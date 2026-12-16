@@ -1,7 +1,9 @@
+name: Build APK
 
 on:
   push:
-    branches: [ master, main ]
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -23,14 +25,16 @@ jobs:
 
       - name: Locate Flutter project & Build APK
         run: |
-          PUBSPEC_PATH=$(find . -maxdepth 3 -name "pubspec.yaml" | head -n 1)
+          PUBSPEC_PATH=$(find . -maxdepth 4 -name "pubspec.yaml" | head -n 1)
           if [ -z "$PUBSPEC_PATH" ]; then
             echo "::error::pubspec.yaml not found in repository"
+            ls -la
             exit 1
           fi
           PROJECT_DIR=$(dirname "$PUBSPEC_PATH")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           cd "$PROJECT_DIR"
+          flutter --version
           flutter pub get
           flutter build apk --release
 
